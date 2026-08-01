@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🍐 Pear Clicker</title>
+    
+    <!-- Подключаем Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- ========== ШАПКА ========== -->
+        <header class="header">
+            <div class="header-top">
+                <div class="logo">🍐 Pear Clicker</div>
+                <div class="user-info" id="userInfo">
+                    <span class="username" id="usernameDisplay">Игрок</span>
+                    <span class="user-id" id="userIdDisplay">ID: 0</span>
+                </div>
+            </div>
+            
+            <!-- Статистика -->
+            <div class="stats-row">
+                <div class="stat-item">
+                    <span class="stat-icon">💰</span>
+                    <span class="stat-value" id="balanceDisplay">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">📈</span>
+                    <span class="stat-value" id="levelDisplay">Ур. 1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">💪</span>
+                    <span class="stat-value" id="powerDisplay">1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-icon">📦</span>
+                    <span class="stat-value" id="nftCountDisplay">0</span>
+                </div>
+            </div>
+            
+            <!-- XP Бар -->
+            <div class="xp-container">
+                <div class="xp-bar">
+                    <div class="xp-fill" id="xpFill" style="width: 0%"></div>
+                </div>
+                <span class="xp-text" id="xpText">0 / 100 XP</span>
+            </div>
+        </header>
+
+        <!-- ========== ОСНОВНОЙ КОНТЕНТ ========== -->
+        <main class="main">
+            <!-- СЕКЦИЯ КЛИКА -->
+            <section class="click-section">
+                <div class="click-area" id="clickArea">
+                    <div class="click-emoji">🍐</div>
+                    <div class="click-power">+<span id="clickPowerDisplay">1</span></div>
+                    <div class="click-label">КЛИК!</div>
+                </div>
+                
+                <div class="click-stats">
+                    <div class="click-stat">
+                        <span>🔥 Стрик:</span>
+                        <b id="streakDisplay">0</b>
+                    </div>
+                    <div class="click-stat">
+                        <span>🖱️ Кликов:</span>
+                        <b id="totalClicksDisplay">0</b>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ВКЛАДКИ -->
+            <div class="tabs">
+                <button class="tab active" data-tab="shop">💰 Магазин</button>
+                <button class="tab" data-tab="nft">🛒 NFT</button>
+                <button class="tab" data-tab="profile">👤 Профиль</button>
+            </div>
+
+            <!-- КОНТЕНТ ВКЛАДОК -->
+            <div class="tab-content">
+                <!-- Вкладка: Магазин -->
+                <div class="tab-panel active" id="panel-shop">
+                    <div class="shop-grid" id="shopGrid">
+                        <!-- Мультиклик -->
+                        <div class="shop-card">
+                            <div class="shop-icon">🔹</div>
+                            <div class="shop-info">
+                                <div class="shop-name">Мультиклик</div>
+                                <div class="shop-desc">Увеличивает силу клика</div>
+                                <div class="shop-level">Уровень: <span id="multiLevel">0</span></div>
+                            </div>
+                            <div class="shop-right">
+                                <div class="shop-price" id="multiPrice">50💰</div>
+                                <button class="btn-buy" onclick="buyBoost('multi_click')">Купить</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Автокликер -->
+                        <div class="shop-card">
+                            <div class="shop-icon">⚡</div>
+                            <div class="shop-info">
+                                <div class="shop-name">Автокликер</div>
+                                <div class="shop-desc">Автоматический клик</div>
+                                <div class="shop-level">Уровень: <span id="autoLevel">0</span></div>
+                            </div>
+                            <div class="shop-right">
+                                <div class="shop-price" id="autoPrice">100💰</div>
+                                <button class="btn-buy" onclick="buyBoost('auto_clicker')">Купить</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Бонус клика -->
+                        <div class="shop-card">
+                            <div class="shop-icon">💎</div>
+                            <div class="shop-info">
+                                <div class="shop-name">Бонус клика</div>
+                                <div class="shop-desc">+10% к силе клика</div>
+                                <div class="shop-level">Уровень: <span id="bonusLevel">0</span></div>
+                            </div>
+                            <div class="shop-right">
+                                <div class="shop-price" id="bonusPrice">75💰</div>
+                                <button class="btn-buy" onclick="buyBoost('click_bonus')">Купить</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Вкладка: NFT -->
+                <div class="tab-panel" id="panel-nft">
+                    <div class="nft-grid" id="nftGrid">
+                        <!-- Заполняется через JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Вкладка: Профиль -->
+                <div class="tab-panel" id="panel-profile">
+                    <div class="profile-card">
+                        <div class="profile-avatar" id="profileAvatar">👤</div>
+                        <div class="profile-name" id="profileName">Игрок</div>
+                        <div class="profile-id">ID: <span id="profileId">0</span></div>
+                        
+                        <div class="profile-stats-grid">
+                            <div class="profile-stat">
+                                <span class="stat-label">💰 Баланс</span>
+                                <span class="stat-number" id="profileBalance">0</span>
+                            </div>
+                            <div class="profile-stat">
+                                <span class="stat-label">📈 Уровень</span>
+                                <span class="stat-number" id="profileLevel">1</span>
+                            </div>
+                            <div class="profile-stat">
+                                <span class="stat-label">💪 Сила</span>
+                                <span class="stat-number" id="profilePower">1</span>
+                            </div>
+                            <div class="profile-stat">
+                                <span class="stat-label">📦 NFT</span>
+                                <span class="stat-number" id="profileNFT">0</span>
+                            </div>
+                            <div class="profile-stat">
+                                <span class="stat-label">🖱️ Кликов</span>
+                                <span class="stat-number" id="profileClicks">0</span>
+                            </div>
+                            <div class="profile-stat">
+                                <span class="stat-label">🔥 Стрик</span>
+                                <span class="stat-number" id="profileStreak">0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-actions">
+                            <button class="btn-primary" onclick="getDailyBonus()">🎁 Бонус</button>
+                            <button class="btn-secondary" onclick="applyPromoCode()">🎫 Промокод</button>
+                            <button class="btn-secondary" onclick="syncWithBot()">🔄 Синхронизация</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ========== НИЖНЯЯ ПАНЕЛЬ ========== -->
+        <footer class="footer">
+            <button class="footer-btn" onclick="syncWithBot()">🔄 Синхронизация</button>
+            <button class="footer-btn" onclick="closeWebApp()">❌ Закрыть</button>
+        </footer>
+    </div>
+
+    <!-- ========== УВЕДОМЛЕНИЯ ========== -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ========== АНИМАЦИЯ МОНЕТ ========== -->
+    <div id="coinContainer"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
